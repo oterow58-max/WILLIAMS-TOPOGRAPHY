@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoría técnica geodésica – BM-01 Pedregal | Williams Topography</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="Logo Williams Topography"><span>Williams <b>Topography</b></span></a>
+    <nav class="menu">
+      <a href="#error1">Error 1</a>
+      <a href="#error2">Error 2</a>
+      <a href="#error3">Error 3</a>
+      <a href="#error6">Error 6</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<div class="encabezado">
+  <div class="contenedor">
+    <a class="volver" href="index.html#proyectos">← Volver a proyectos</a>
+    <h1>Auditoría técnica: control geodésico y ortofoto<br>Finca costera, Pedregal, Chiriquí</h1>
+    <p>Trabajo Final – Laboratorio de Geodesia · Estudiante: William Otero · Profesor: Mgtr. Ricardo A. Sanjur A.</p>
+    <p>Los errores 1, 2, 3 y 6 del borrador se comprobaron con cálculo numérico en Google Colab.</p>
+    <div class="resumen">
+      <div class="dato"><b>≈ 17 510 km</b><span>desplazamiento por el signo de la longitud</span></div>
+      <div class="dato"><b>11.20 m</b><span>de más en las cotas (h usada como H)</span></div>
+      <div class="dato"><b>200.86 m</b><span>corrimiento NAD27 → WGS84 sin transformar</span></div>
+      <div class="dato"><b>1.8 → 11.4</b><span>vistas por punto al corregir los traslapes</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ERROR 1 ============ -->
+<section class="error" id="error1">
+  <div class="contenedor">
+    <h2><small>Error 1</small>Signo de la longitud en la transformación a cartesianas</h2>
+    <p class="sub">El borrador ingresó la longitud Oeste de BM-01 como positiva. En Panamá la longitud es negativa, así que sin(λ) &lt; 0 y la coordenada Y debe salir negativa.</p>
+    <div class="dos">
+      <div>
+        <p><b>BM-01:</b> φ = 08° 22' 15.0000" N · λ = 82° 26' 10.0000" W · h = 14.50 m<br>
+        N (radio de curvatura) = 6 378 589.5019 m</p>
+        <div class="tabla">
+          <table>
+            <tr><th></th><th>Correcto (λ &lt; 0)</th><th>Error (λ &gt; 0)</th><th>Borrador</th></tr>
+            <tr><td>X</td><td>830,681.22</td><td>830,681.22</td><td>830,215.40</td></tr>
+            <tr><td>Y</td><td class="ok">−6,255,739.12</td><td>6,255,739.12</td><td>6,255,810.25</td></tr>
+            <tr><td>Z</td><td>922,377.10</td><td>922,377.10</td><td>922,205.10</td></tr>
+          </table>
+        </div>
+        <div class="conclusion">Con el signo equivocado el punto cae en el océano Índico, a unos <b>17 510 km</b> de Pedregal.</div>
+      </div>
+      <div id="mapa1" class="mapa"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ERROR 2 ============ -->
+<section class="error" id="error2">
+  <div class="contenedor">
+    <h2><small>Error 2</small>Altura elipsoidal vs. altura ortométrica</h2>
+    <p class="sub">El borrador usó la altura elipsoidal del GNSS como si fuera cota sobre el nivel del mar.</p>
+    <div class="dos">
+      <div>
+        <div class="formula">H = h − N<br>H = 14.50 − 11.20 = 3.30 m</div>
+        <div class="tabla" style="margin-top:1rem">
+          <table>
+            <tr><th>Magnitud</th><th>Valor</th></tr>
+            <tr><td>Altura elipsoidal h (GNSS)</td><td>14.50 m</td></tr>
+            <tr><td>Ondulación geoidal N</td><td>+11.20 m</td></tr>
+            <tr class="bien"><td>Altura ortométrica H</td><td>3.30 m</td></tr>
+            <tr class="mal"><td>Error del borrador (cotas infladas)</td><td>11.20 m</td></tr>
+            <tr><td>Google Earth sobre BM-01</td><td>8.0 m</td></tr>
+          </table>
+        </div>
+        <p style="color:var(--gris);font-size:.93rem;margin-top:1rem">Google Earth difiere 4.70 m de H y 6.50 m de h: está más cerca de la altura ortométrica, aunque su precisión vertical no sirve para control.
+        Como verificación, el modelo EGM2008 (pyproj) da N = 13.68 m y H = 0.82 m en este punto.</p>
+      </div>
+      <figure class="figura" style="margin:0"><img src="img/superficies-bm01.png" alt="Superficie topográfica, geoide y elipsoide en BM-01"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ERROR 3 ============ -->
+<section class="error" id="error3">
+  <div class="contenedor">
+    <h2><small>Error 3</small>Superposición NAD27 vs. WGS84 sin transformación</h2>
+    <p class="sub">Traslación de tres parámetros para Panamá: ΔX = 0 m, ΔY = +125 m, ΔZ = +194 m. Las coordenadas de BM-01 se toman como si vinieran del plano antiguo en NAD27 (Clarke 1866).</p>
+    <div class="dos">
+      <div>
+        <div class="tabla">
+          <table>
+            <tr><th></th><th>Este (m)</th><th>Norte (m)</th></tr>
+            <tr><td>UTM NAD27 (17N)</td><td>341,870.2158</td><td>925,524.5758</td></tr>
+            <tr><td>UTM WGS84 (17N)</td><td>341,889.0315</td><td>925,724.5541</td></tr>
+            <tr class="mal"><td>Diferencia</td><td>+18.8157</td><td>+199.9783</td></tr>
+          </table>
+        </div>
+        <div class="tabla" style="margin-top:1rem">
+          <table>
+            <tr><th>Cartesianas</th><th>X</th><th>Y</th><th>Z</th></tr>
+            <tr><td>NAD27</td><td>830,690.9165</td><td>−6,255,812.1118</td><td>922,318.8915</td></tr>
+            <tr><td>WGS84</td><td>830,690.9165</td><td>−6,255,687.1118</td><td>922,512.8915</td></tr>
+          </table>
+        </div>
+        <p style="font-size:.93rem;margin-top:1rem">WGS84: 08° 22' 19.6111" N · 82° 26' 09.4622" W · h = −15.4738 m</p>
+        <div class="conclusion">Δ2D = <b>200.86 m</b> · Azimut 5.38° · Rumbo N 05° 22' 30.18" E. Si el plano NAD27 se superpone sin transformar, todo el levantamiento queda corrido esa distancia.</div>
+      </div>
+      <div id="mapa3" class="mapa"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ERROR 6 ============ -->
+<section class="error" id="error6">
+  <div class="contenedor">
+    <h2><small>Error 6</small>Planificación del vuelo fotogramétrico (traslapes)</h2>
+    <p class="sub">Dron de mapeo con sensor de 1" y 20 MP (13.2 × 8.8 mm, 5472 × 3648 px, focal 8.8 mm), vuelo a 100 m sobre una finca de 15 ha (≈ 387 × 387 m).</p>
+    <p><b>GSD = 2.74 cm/px</b> · Huella de cada foto = 150.0 m × 100.0 m</p>
+    <div class="tabla">
+      <table>
+        <tr><th>Configuración (frontal / lateral)</th><th>Base (m)</th><th>Sep. líneas (m)</th><th>Líneas</th><th>Fotos</th><th>Vistas por punto</th></tr>
+        <tr class="mal"><td>Borrador 30% / 20%</td><td>70.0</td><td>120.0</td><td>5</td><td>35</td><td>1.8</td></tr>
+        <tr class="bien"><td>Correcto 75% / 65%</td><td>25.0</td><td>52.5</td><td>9</td><td>153</td><td>11.4</td></tr>
+        <tr class="bien"><td>Correcto 80% / 70%</td><td>20.0</td><td>45.0</td><td>10</td><td>210</td><td>16.7</td></tr>
+      </table>
+    </div>
+    <div class="conclusion">Con 30% / 20% cada punto aparece en unas 1.8 fotos: no hay redundancia para la correlación y amplias zonas solo se ven en una foto, por lo que no se pueden reconstruir en 3D. Además, el GPS de navegación del dron tiene precisión de metros: sin puntos de control (GCP) la ortofoto no es centimétrica.</div>
+  </div>
+</section>
+
+<section>
+  <div class="contenedor" style="text-align:center">
+    <h2>Cálculos completos</h2>
+    <p class="sub" style="margin-left:auto;margin-right:auto">El cuaderno de Google Colab con todo el código está disponible para descargar y ejecutar.</p>
+    <div class="botones" style="justify-content:center">
+      <a class="boton principal" href="trabajo-final-geodesia.ipynb" download>Descargar cuaderno (.ipynb)</a>
+      <a class="boton secundario" style="color:var(--azul);border-color:var(--azul)" href="index.html">Volver al inicio</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">© <span id="anio">2026</span> <b>Williams Topography</b> · David, Chiriquí, Panamá · <a href="https://wa.me/50761541127" style="color:#f28c28">6154-1127</a></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+document.getElementById("anio").textContent = new Date().getFullYear();
+
+const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+const NOMBRES = "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}";
+function base(id, centro, zoom){
+  const m = L.map(id, {scrollWheelZoom:false}).setView(centro, zoom);
+  L.tileLayer(SAT, {attribution:"Esri World Imagery", maxZoom:19}).addTo(m);
+  L.tileLayer(NOMBRES, {attribution:"Esri", maxZoom:19}).addTo(m);
+  L.control.scale({imperial:false}).addTo(m);
+  return m;
+}
+function punto(m, latlng, color, etiqueta, popup){
+  return L.circleMarker(latlng, {radius:9, color:"#fff", weight:2, fillColor:color, fillOpacity:1})
+    .bindTooltip(etiqueta, {permanent:true, direction:"right", offset:[10,0]})
+    .bindPopup(popup).addTo(m);
+}
+
+// Error 1: posición correcta vs. longitud positiva
+const lat1 = 8.37083333, lonOK = -82.43611111, lonMal = 82.43611111;
+if (window.L) {
+  const m1 = base("mapa1", [10, 0], 2);
+  punto(m1, [lat1, lonOK], "#2a81cb", "BM-01 correcto", "BM-01 (λ = −82.436°)<br>Pedregal, Chiriquí");
+  punto(m1, [lat1, lonMal], "#d63e2a", "Error (λ > 0)", "Longitud ingresada como positiva<br>λ = +82.436°");
+
+  // Error 3: NAD27 vs WGS84
+  const p27 = [8.37083333, -82.43611111];
+  const p84 = [8.37211420, -82.43596172];
+  const d2D = 200.8615;
+  const m3 = base("mapa3", [(p27[0]+p84[0])/2, (p27[1]+p84[1])/2], 17);
+  L.polyline([p27, p84], {color:"yellow", weight:5}).addTo(m3);
+  L.circle(p27, {radius:d2D, color:"white", fill:false, dashArray:"8"}).addTo(m3);
+  punto(m3, p27, "#d63e2a", "NAD27", "<b>NAD27</b><br>08° 22' 15.0000\" N<br>82° 26' 10.0000\" W<br>E = 341,870.216 m<br>N = 925,524.576 m");
+  punto(m3, p84, "#2a81cb", "WGS84", "<b>WGS84</b><br>08° 22' 19.6111\" N<br>82° 26' 09.4622\" W<br>E = 341,889.032 m<br>N = 925,724.554 m");
+  L.marker([(p27[0]+p84[0])/2, (p27[1]+p84[1])/2 + 0.0004], {
+    icon: L.divIcon({className:"", iconAnchor:[0,20],
+      html:'<div class="etq">Δ = 200.86 m<br><span>ΔE = +18.82 m · ΔN = +199.98 m · Az 5.4°</span></div>'})
+  }).addTo(m3);
+}
+</script>
+</body>
+</html>
