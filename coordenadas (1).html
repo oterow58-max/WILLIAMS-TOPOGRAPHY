@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de coordenadas UTM y geográficas | Williams Topography</title>
+  <meta name="description" content="Haga clic en el mapa y obtenga la coordenada geográfica y UTM (WGS84) de cualquier punto en Panamá.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .herramienta{display:grid;grid-template-columns:1.6fr 1fr;gap:1.4rem;align-items:start}
+    #mapa{height:560px;border-radius:12px;border:1px solid var(--borde)}
+    .panel{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:1.3rem}
+    .panel h3{margin:0 0 .3rem;color:var(--azul);font-size:1.05rem}
+    .panel .vacio{color:var(--gris);font-size:.95rem}
+    .bloque{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--borde)}
+    .bloque:first-of-type{border-top:0;padding-top:0}
+    .fila{display:flex;justify-content:space-between;gap:.8rem;padding:.25rem 0;font-size:.95rem}
+    .fila span{color:var(--gris)}
+    .fila b{font-family:Consolas,"Courier New",monospace;font-weight:600;color:var(--texto);text-align:right}
+    .acciones{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+    .acciones button,.acciones a{font:inherit;font-size:.88rem;padding:.5rem .8rem;border-radius:7px;border:1px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer;text-decoration:none}
+    .acciones button.principal{background:var(--naranja);border-color:var(--naranja);color:#fff}
+    .buscar{margin-top:1.2rem}
+    .buscar label{font-size:.88rem;color:var(--gris);display:block;margin-bottom:.3rem}
+    .buscar .campos{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+    .buscar input,.buscar select{width:100%;font:inherit;font-size:.93rem;padding:.5rem .6rem;border:1px solid var(--borde);border-radius:7px}
+    .pestanas{display:flex;gap:.4rem;margin-bottom:.6rem}
+    .pestanas button{flex:1;font:inherit;font-size:.88rem;padding:.45rem;border:1px solid var(--borde);background:var(--fondo);border-radius:7px;cursor:pointer}
+    .pestanas button.activa{background:var(--azul);color:#fff;border-color:var(--azul)}
+    .aviso{font-size:.82rem;color:var(--gris);margin-top:1rem;line-height:1.5}
+    .copiado{color:#1b7a3a;font-size:.85rem;min-height:1.2em;margin-top:.4rem}
+    @media (max-width:900px){.herramienta{grid-template-columns:1fr} #mapa{height:420px}}
+  </style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="Logo Williams Topography"><span>Williams <b>Topography</b></span></a>
+    <nav class="menu">
+      <a href="index.html#servicios">Servicios</a>
+      <a href="index.html#proyectos">Proyectos</a>
+      <a href="herramientas.html">Herramientas</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<div class="encabezado">
+  <div class="contenedor">
+    <a class="volver" href="herramientas.html">← Volver a herramientas</a>
+    <h1>Consulta de coordenadas</h1>
+    <p>Haga clic en el mapa (o arrastre el marcador) para ver la coordenada geográfica y UTM del punto, en el sistema WGS84.</p>
+  </div>
+</div>
+
+<section>
+  <div class="contenedor herramienta">
+    <div id="mapa"></div>
+
+    <div class="panel">
+      <div id="resultado">
+        <h3>Punto seleccionado</h3>
+        <p class="vacio">Haga clic en cualquier lugar del mapa.</p>
+      </div>
+
+      <div class="buscar">
+        <h3>Ir a una coordenada</h3>
+        <div class="pestanas">
+          <button type="button" class="activa" data-modo="geo">Geográfica</button>
+          <button type="button" data-modo="utm">UTM</button>
+        </div>
+        <form id="formGeo">
+          <div class="campos">
+            <div><label for="inLat">Latitud (°)</label><input id="inLat" placeholder="8.42750" inputmode="decimal"></div>
+            <div><label for="inLon">Longitud (°)</label><input id="inLon" placeholder="-82.43080" inputmode="decimal"></div>
+          </div>
+          <div class="acciones"><button class="principal" type="submit">Ubicar</button></div>
+        </form>
+        <form id="formUtm" hidden>
+          <div class="campos">
+            <div><label for="inE">Este (m)</label><input id="inE" placeholder="342500.00" inputmode="decimal"></div>
+            <div><label for="inN">Norte (m)</label><input id="inN" placeholder="931700.00" inputmode="decimal"></div>
+            <div><label for="inZona">Zona</label>
+              <select id="inZona"><option value="17" selected>17 N</option><option value="18">18 N</option></select></div>
+          </div>
+          <div class="acciones"><button class="principal" type="submit">Ubicar</button></div>
+        </form>
+        <div class="acciones"><button type="button" id="miUbicacion">📍 Usar mi ubicación</button></div>
+        <div id="mensaje" class="copiado"></div>
+      </div>
+
+      <p class="aviso">Coordenadas calculadas en WGS84 (UTM: EPSG:32617 / 32618). La precisión depende de dónde se haga clic y de la imagen satelital (puede tener errores de varios metros). <b>No sustituye un levantamiento topográfico.</b> Para medir linderos o ubicar un punto con precisión, <a href="https://wa.me/50761541127" target="_blank" rel="noopener">escríbame por WhatsApp</a>.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">© <span id="anio">2026</span> <b>Williams Topography</b> · David, Chiriquí, Panamá · <a href="https://wa.me/50761541127" style="color:#f28c28">6154-1127</a></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+document.getElementById("anio").textContent = new Date().getFullYear();
+
+// ---------- Cálculos geodésicos (WGS84) ----------
+const A = 6378137.0, F = 1/298.257223563, E2 = F*(2-F), EP2 = E2/(1-E2), K0 = 0.9996;
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+
+function geoAUtm(lat, lon){
+  const zona = Math.floor((lon+180)/6) + 1, lon0 = 6*zona - 183;
+  const p = rad(lat), dl = rad(lon-lon0);
+  const N = A/Math.sqrt(1-E2*Math.sin(p)**2), T = Math.tan(p)**2, C = EP2*Math.cos(p)**2, Aa = dl*Math.cos(p);
+  const M = A*((1-E2/4-3*E2**2/64-5*E2**3/256)*p - (3*E2/8+3*E2**2/32+45*E2**3/1024)*Math.sin(2*p)
+          + (15*E2**2/256+45*E2**3/1024)*Math.sin(4*p) - (35*E2**3/3072)*Math.sin(6*p));
+  const este = 500000 + K0*N*(Aa + (1-T+C)*Aa**3/6 + (5-18*T+T**2+72*C-58*EP2)*Aa**5/120);
+  let norte = K0*(M + N*Math.tan(p)*(Aa**2/2 + (5-T+9*C+4*C**2)*Aa**4/24 + (61-58*T+T**2+600*C-330*EP2)*Aa**6/720));
+  if (lat < 0) norte += 10000000;
+  return {zona, hemi: lat >= 0 ? "N" : "S", este, norte};
+}
+
+function utmAGeo(este, norte, zona, sur=false){
+  const x = este - 500000, y = sur ? norte - 10000000 : norte, lon0 = 6*zona - 183;
+  const M = y/K0, mu = M/(A*(1-E2/4-3*E2**2/64-5*E2**3/256));
+  const e1 = (1-Math.sqrt(1-E2))/(1+Math.sqrt(1-E2));
+  const p1 = mu + (3*e1/2-27*e1**3/32)*Math.sin(2*mu) + (21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)
+           + (151*e1**3/96)*Math.sin(6*mu) + (1097*e1**4/512)*Math.sin(8*mu);
+  const N1 = A/Math.sqrt(1-E2*Math.sin(p1)**2), T1 = Math.tan(p1)**2, C1 = EP2*Math.cos(p1)**2;
+  const R1 = A*(1-E2)/Math.pow(1-E2*Math.sin(p1)**2, 1.5), D = x/(N1*K0);
+  const lat = p1 - (N1*Math.tan(p1)/R1)*(D**2/2 - (5+3*T1+10*C1-4*C1**2-9*EP2)*D**4/24
+            + (61+90*T1+298*C1+45*T1**2-252*EP2-3*C1**2)*D**6/720);
+  const lon = (D - (1+2*T1+C1)*D**3/6 + (5-2*C1+28*T1-3*C1**2+8*EP2+24*T1**2)*D**5/120)/Math.cos(p1);
+  return {lat: deg(lat), lon: lon0 + deg(lon)};
+}
+
+function aDms(valor, esLat){
+  const hemi = esLat ? (valor >= 0 ? "N" : "S") : (valor >= 0 ? "E" : "W");
+  let d = Math.abs(valor), g = Math.floor(d), m = Math.floor((d-g)*60), s = ((d-g)*60-m)*60;
+  if (s >= 59.995){ s = 0; m++; } if (m >= 60){ m = 0; g++; }
+  return `${String(g).padStart(2,"0")}° ${String(m).padStart(2,"0")}' ${s.toFixed(2).padStart(5,"0")}" ${hemi}`;
+}
+const fmt = (n, d=2) => n.toLocaleString("en-US", {minimumFractionDigits:d, maximumFractionDigits:d});
+
+// ---------- Mapa ----------
+const satelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {attribution:"Esri World Imagery", maxZoom:19});
+const nombres = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+  {attribution:"Esri", maxZoom:19});
+const calles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {attribution:"© OpenStreetMap", maxZoom:19});
+
+const mapa = L.map("mapa", {layers:[satelite, nombres]}).setView([8.4275, -82.4308], 13); // David, Chiriquí
+L.control.layers({"Satélite": satelite, "Calles": calles}, {"Nombres": nombres}).addTo(mapa);
+L.control.scale({imperial:false}).addTo(mapa);
+
+let marcador = null, actual = null;
+
+function seleccionar(lat, lon, centrar=false){
+  actual = {lat, lon, utm: geoAUtm(lat, lon)};
+  if (!marcador){
+    marcador = L.marker([lat, lon], {draggable:true}).addTo(mapa);
+    marcador.on("dragend", e => { const p = e.target.getLatLng(); seleccionar(p.lat, p.lng); });
+  } else marcador.setLatLng([lat, lon]);
+  if (centrar) mapa.setView([lat, lon], Math.max(mapa.getZoom(), 17));
+  const u = actual.utm;
+  marcador.bindTooltip(`E ${fmt(u.este)} · N ${fmt(u.norte)}`, {permanent:true, direction:"top", offset:[-15,-12]}).openTooltip();
+  document.getElementById("resultado").innerHTML = `
+    <h3>Punto seleccionado</h3>
+    <div class="bloque">
+      <div class="fila"><span>Latitud</span><b>${aDms(lat, true)}</b></div>
+      <div class="fila"><span>Longitud</span><b>${aDms(lon, false)}</b></div>
+      <div class="fila"><span>Decimal</span><b>${lat.toFixed(6)}, ${lon.toFixed(6)}</b></div>
+    </div>
+    <div class="bloque">
+      <div class="fila"><span>UTM zona</span><b>${u.zona} ${u.hemi} (WGS84)</b></div>
+      <div class="fila"><span>Este (X)</span><b>${fmt(u.este)} m</b></div>
+      <div class="fila"><span>Norte (Y)</span><b>${fmt(u.norte)} m</b></div>
+    </div>
+    <div class="acciones">
+      <button type="button" class="principal" onclick="copiar()">Copiar coordenadas</button>
+      <a href="https://www.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}" target="_blank" rel="noopener">Abrir en Google Maps</a>
+      <a href="https://wa.me/50761541127?text=${encodeURIComponent(
+        `Hola William, quisiera cotizar un levantamiento en este punto:\nLat/Lon: ${lat.toFixed(6)}, ${lon.toFixed(6)}\nUTM ${u.zona}${u.hemi}: E ${fmt(u.este)} N ${fmt(u.norte)}`)}" target="_blank" rel="noopener">Cotizar este punto</a>
+    </div>`;
+}
+
+mapa.on("click", e => seleccionar(e.latlng.lat, e.latlng.lng));
+
+function mensaje(t){ const m = document.getElementById("mensaje"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
+
+function copiar(){
+  if (!actual) return;
+  const u = actual.utm;
+  const texto = `Lat: ${aDms(actual.lat, true)}  Lon: ${aDms(actual.lon, false)}\n` +
+                `Decimal: ${actual.lat.toFixed(6)}, ${actual.lon.toFixed(6)}\n` +
+                `UTM ${u.zona}${u.hemi} WGS84: E ${fmt(u.este)} m  N ${fmt(u.norte)} m`;
+  (navigator.clipboard ? navigator.clipboard.writeText(texto) : Promise.reject())
+    .then(() => mensaje("✔ Coordenadas copiadas"))
+    .catch(() => mensaje("No se pudo copiar; selecciónelas manualmente."));
+}
+
+// ---------- Buscar coordenada ----------
+document.querySelectorAll(".pestanas button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".pestanas button").forEach(x => x.classList.toggle("activa", x === b));
+  document.getElementById("formGeo").hidden = b.dataset.modo !== "geo";
+  document.getElementById("formUtm").hidden = b.dataset.modo !== "utm";
+}));
+const num = id => parseFloat(document.getElementById(id).value.replace(/,/g, ""));
+
+document.getElementById("formGeo").addEventListener("submit", e => {
+  e.preventDefault();
+  const lat = num("inLat"), lon = num("inLon");
+  if (isNaN(lat) || isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return mensaje("Revise la latitud y longitud (en Panamá la longitud es negativa).");
+  seleccionar(lat, lon, true);
+});
+document.getElementById("formUtm").addEventListener("submit", e => {
+  e.preventDefault();
+  const E = num("inE"), N = num("inN"), z = parseInt(document.getElementById("inZona").value);
+  if (isNaN(E) || isNaN(N) || E < 100000 || E > 900000) return mensaje("Revise el Este y el Norte.");
+  const g = utmAGeo(E, N, z);
+  seleccionar(g.lat, g.lon, true);
+});
+
+document.getElementById("miUbicacion").addEventListener("click", () => {
+  if (!navigator.geolocation) return mensaje("Su navegador no permite ubicación.");
+  navigator.geolocation.getCurrentPosition(
+    p => seleccionar(p.coords.latitude, p.coords.longitude, true),
+    () => mensaje("No se pudo obtener su ubicación."), {enableHighAccuracy:true});
+});
+</script>
+</body>
+</html>

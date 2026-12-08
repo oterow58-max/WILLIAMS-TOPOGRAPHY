@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herramientas topográficas gratuitas | Williams Topography</title>
+  <meta name="description" content="Herramientas gratuitas de topografía: consulta de coordenadas UTM y geográficas en Panamá.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .herr{display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:.2s}
+    a.herr:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(15,42,74,.12);border-color:var(--naranja)}
+    .herr .icono{width:52px;height:52px;font-size:1.6rem;margin-bottom:.4rem}
+    .herr ul{padding-left:1.1rem;color:var(--gris);font-size:.92rem;margin:.6rem 0 1.2rem;flex:1}
+    .herr .ir{font-weight:600;color:var(--naranja-2)}
+    .herr.pronto{opacity:.7}
+    .insignia{display:inline-block;font-size:.72rem;padding:.15rem .55rem;border-radius:20px;background:var(--fondo);color:var(--gris);border:1px solid var(--borde);margin-left:.4rem;vertical-align:middle}
+    .insignia.lista{background:#e7f4ea;color:#1b7a3a;border-color:#bfe3c8}
+  </style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="Logo Williams Topography"><span>Williams <b>Topography</b></span></a>
+    <nav class="menu">
+      <a href="index.html#servicios">Servicios</a>
+      <a href="index.html#proyectos">Proyectos</a>
+      <a href="herramientas.html">Herramientas</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<div class="encabezado">
+  <div class="contenedor">
+    <a class="volver" href="index.html">← Volver al inicio</a>
+    <h1>Herramientas topográficas</h1>
+    <p>Calculadoras gratuitas para consultar y convertir coordenadas en Panamá. Funcionan en la computadora y en el celular.</p>
+  </div>
+</div>
+
+<section>
+  <div class="contenedor">
+    <div class="rejilla">
+      <a class="tarjeta herr" href="coordenadas.html">
+        <div class="icono">📍</div>
+        <h3>Consulta de coordenadas <span class="insignia lista">Disponible</span></h3>
+        <p>Haga clic en el mapa satelital y obtenga la coordenada del punto.</p>
+        <ul>
+          <li>Geográficas en grados, minutos y segundos y en decimal</li>
+          <li>UTM WGS84, zona 17 N (Este y Norte)</li>
+          <li>Búsqueda por coordenada geográfica o UTM</li>
+          <li>Su ubicación actual con el GPS del celular</li>
+        </ul>
+        <span class="ir">Abrir herramienta →</span>
+      </a>
+
+      <div class="tarjeta herr pronto">
+        <div class="icono">📏</div>
+        <h3>Distancia y rumbo <span class="insignia">Próximamente</span></h3>
+        <p>Distancia, azimut y rumbo entre dos puntos.</p>
+      </div>
+
+      <div class="tarjeta herr pronto">
+        <div class="icono">⬟</div>
+        <h3>Área de un terreno <span class="insignia">Próximamente</span></h3>
+        <p>Dibuje un polígono en el mapa y obtenga su área y perímetro.</p>
+      </div>
+    </div>
+
+    <div class="nota">Estas herramientas sirven para consultas generales; su precisión depende de la imagen satelital y del GPS del dispositivo. <b>No sustituyen un levantamiento topográfico.</b> Para medir linderos, áreas oficiales o planos, <a href="https://wa.me/50761541127" target="_blank" rel="noopener">escríbame por WhatsApp</a>.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="contenedor">© <span id="anio">2026</span> <b>Williams Topography</b> · David, Chiriquí, Panamá · <a href="https://wa.me/50761541127" style="color:#f28c28">6154-1127</a></div>
+</footer>
+<script>document.getElementById("anio").textContent = new Date().getFullYear();</script>
+</body>
+</html>
