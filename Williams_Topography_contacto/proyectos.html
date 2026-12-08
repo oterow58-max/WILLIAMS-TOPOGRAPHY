@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos y trabajos de campo | Williams Topography</title>
+  <meta name="description" content="Galería de trabajos de Williams Topography: GNSS, estación total, replanteo vial, levantamientos hidrológicos, puentes y fotogrametría con dron.">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    .filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.6rem}
+    .filtros button{font:inherit;font-size:.9rem;padding:.45rem .95rem;border-radius:20px;border:1px solid var(--borde);background:#fff;color:var(--texto);cursor:pointer}
+    .filtros button.activa{background:var(--azul);border-color:var(--azul);color:#fff}
+    .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.3rem}
+    .proy{background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s;display:flex;flex-direction:column}
+    .proy:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,42,74,.13)}
+    .proy .foto{position:relative;aspect-ratio:4/3;background:var(--fondo);overflow:hidden}
+    .proy .foto img{width:100%;height:100%;object-fit:cover;transition:.35s}
+    .proy:hover .foto img{transform:scale(1.04)}
+    .proy .cuenta{position:absolute;right:.6rem;bottom:.6rem;background:rgba(15,42,74,.85);color:#fff;font-size:.78rem;padding:.2rem .6rem;border-radius:20px}
+    .proy .play{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+    .proy .info{padding:1rem 1.1rem 1.2rem}
+    .proy h3{margin:.1rem 0 .35rem;color:var(--azul);font-size:1.05rem;line-height:1.3}
+    .proy p{margin:0;color:var(--gris);font-size:.92rem}
+    .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.7rem}
+    .tags span{font-size:.74rem;background:rgba(242,140,40,.13);color:var(--naranja-2);padding:.15rem .55rem;border-radius:20px}
+    /* Visor */
+    .visor{position:fixed;inset:0;background:rgba(5,15,28,.94);z-index:2000;display:none;flex-direction:column}
+    .visor.abierto{display:flex}
+    .visor .top{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:.8rem 1.2rem;gap:1rem}
+    .visor .top b{font-size:1rem}
+    .visor .top span{color:#b9c7d8;font-size:.88rem;margin-left:.6rem}
+    .visor .medio{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;padding:0 3.5rem}
+    .visor img,.visor video{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+    .visor .flecha,.visor .cerrar{background:rgba(255,255,255,.12);border:0;color:#fff;font-size:1.6rem;width:46px;height:46px;border-radius:50%;cursor:pointer}
+    .visor .flecha{position:absolute;top:50%;transform:translateY(-50%)}
+    .visor .flecha:hover,.visor .cerrar:hover{background:var(--naranja)}
+    .visor .ant{left:.6rem} .visor .sig{right:.6rem}
+    .visor .tiras{display:flex;gap:.4rem;justify-content:center;padding:.8rem;overflow-x:auto}
+    .visor .tiras img{width:64px;height:48px;object-fit:cover;border-radius:4px;opacity:.5;cursor:pointer;border:2px solid transparent}
+    .visor .tiras img.activa{opacity:1;border-color:var(--naranja)}
+    @media (max-width:600px){.visor .medio{padding:0 .4rem}.visor .flecha{width:38px;height:38px;font-size:1.3rem}}
+  </style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="contenedor">
+    <a class="marca" href="index.html"><img src="img/logo.svg" alt="Logo Williams Topography"><span>Williams <b>Topography</b></span></a>
+    <nav class="menu">
+      <a href="index.html#servicios">Servicios</a>
+      <a href="proyectos.html">Proyectos</a>
+      <a href="herramientas.html">Herramientas</a>
+      <a href="index.html#contacto">Contacto</a>
+    </nav>
+  </div>
+</header>
+
+<div class="encabezado">
+  <div class="contenedor">
+    <a class="volver" href="index.html">← Volver al inicio</a>
+    <h1>Proyectos y trabajos de campo</h1>
+    <p>Algunos de los trabajos en los que he participado: GNSS, estación total, replanteo vial, levantamientos hidrológicos y fotogrametría con dron.</p>
+  </div>
+</div>
+
+<section>
+  <div class="contenedor">
+    <div class="filtros" id="filtros"></div>
+    <div class="galeria" id="galeria"></div>
+
+    <div class="nota" style="margin-top:2rem">¿Tiene un proyecto parecido? <a href="coordenadas.html?modo=cotizar">Dibuje su terreno en el mapa y cotice</a> o <a href="https://wa.me/50761541127" target="_blank" rel="noopener">escríbame por WhatsApp</a>.</div>
+  </div>
+</section>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true">
+  <div class="top">
+    <div><b id="vTitulo"></b><span id="vCuenta"></span></div>
+    <button class="cerrar" id="vCerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="medio" id="vMedio">
+    <button class="flecha ant" id="vAnt" aria-label="Anterior">‹</button>
+    <button class="flecha sig" id="vSig" aria-label="Siguiente">›</button>
+  </div>
+  <div class="tiras" id="vTiras"></div>
+</div>
+
+<footer>
+  <div class="contenedor">© <span id="anio">2026</span> <b>Williams Topography</b> · David, Chiriquí, Panamá · <a href="https://wa.me/50761541127" style="color:#f28c28">6154-1127</a></div>
+</footer>
+
+<script>
+document.getElementById("anio").textContent = new Date().getFullYear();
+
+// =====================================================================
+//  PROYECTOS — para agregar uno nuevo, copie un bloque { ... } y
+//  cambie los datos. Las fotos van en la carpeta img/proyectos/
+//  (la versión grande "nombre-1.jpg" y la pequeña "nombre-1-mini.jpg").
+// =====================================================================
+const P = "img/proyectos/";
+const fotos = (base, n) => Array.from({length:n}, (_, i) => ({src:`${P}${base}-${i+1}.jpg`, mini:`${P}${base}-${i+1}-mini.jpg`}));
+
+const PROYECTOS = [
+  {
+    titulo: "Replanteo y verificación de capa base en obras viales",
+    lugar: "Proyecto Gorgona y Proyecto Coquito",
+    texto: "Replanteo de capa base y de material selecto con estación total, y verificación de niveles de la capa base terminada.",
+    tags: ["Estación total", "Replanteo", "Vial"], categoria: "Obras viales",
+    medios: fotos("vial", 5)
+  },
+  {
+    titulo: "Levantamiento hidrológico",
+    lugar: "Quebradas y cajón pluvial",
+    texto: "Levantamiento del cauce, las márgenes y la estructura de drenaje (cajón) para estudio hidrológico.",
+    tags: ["Estación total", "Hidrología", "Drenaje"], categoria: "Hidrología",
+    medios: fotos("hidrologico", 3)
+  },
+  {
+    titulo: "Puentes peatonales colgantes",
+    lugar: "Zona rural",
+    texto: "Levantamiento con GNSS y estación total en el área de puentes peatonales colgantes y sus accesos.",
+    tags: ["GNSS", "Estación total", "Estructuras"], categoria: "Estructuras",
+    medios: fotos("puentes", 3)
+  },
+  {
+    titulo: "Levantamiento de BM sobre la Carretera Panamericana",
+    lugar: "David, Chiriquí",
+    texto: "Medición de puntos de control (BM) con receptor GNSS en bastón y trípode a lo largo de la vía.",
+    tags: ["GNSS", "Control", "BM"], categoria: "Control GNSS",
+    medios: fotos("bm", 3)
+  },
+  {
+    titulo: "Control GNSS y georreferenciación",
+    lugar: "Trabajo de campo",
+    texto: "Instalación de base GNSS y medición con receptor móvil (RTK) para dar coordenadas al proyecto.",
+    tags: ["GNSS", "RTK", "Control"], categoria: "Control GNSS",
+    medios: fotos("gnss", 3)
+  },
+  {
+    titulo: "Control topográfico en movimiento de tierra",
+    lugar: "Zona montañosa",
+    texto: "Levantamiento con GNSS para controlar cortes, rellenos y volúmenes durante el movimiento de tierra.",
+    tags: ["GNSS", "Movimiento de tierra"], categoria: "Obras",
+    medios: fotos("montana", 2)
+  },
+  {
+    titulo: "Control topográfico en obra",
+    lugar: "Trabajo de campo",
+    texto: "Estación total en obra para replanteo y control de niveles durante la preparación del terreno.",
+    tags: ["Estación total", "Obra", "Niveles"], categoria: "Obras",
+    medios: fotos("obra", 3)
+  },
+  {
+    titulo: "Planificación de vuelo con dron",
+    lugar: "Fotogrametría",
+    texto: "Preparación del dron y planificación del vuelo por polígono para levantamiento fotogramétrico.",
+    tags: ["Dron", "Fotogrametría"], categoria: "Fotogrametría",
+    medios: [{video:`${P}dron.mp4`, mini:`${P}dron-mini.jpg`}]
+  },
+  {
+    titulo: "Auditoría técnica de control geodésico",
+    lugar: "Pedregal, Chiriquí",
+    texto: "Revisión con cálculo numérico de errores de datum, alturas y planificación de vuelo. Ver el informe completo.",
+    tags: ["Geodesia", "NAD27 / WGS84", "Python"], categoria: "Geodesia",
+    enlace: "proyecto-geodesia.html",
+    medios: [{src:"img/superficies-bm01.png", mini:"img/superficies-bm01.png"}]
+  }
+];
+
+// ---------- Tarjetas y filtros ----------
+const galeria = document.getElementById("galeria");
+const categorias = ["Todos", ...new Set(PROYECTOS.map(p => p.categoria))];
+let filtro = "Todos";
+
+function dibujarFiltros(){
+  document.getElementById("filtros").innerHTML = categorias.map(c =>
+    `<button type="button" class="${c === filtro ? "activa" : ""}" data-c="${c}">${c}</button>`).join("");
+  document.querySelectorAll("#filtros button").forEach(b => b.onclick = () => { filtro = b.dataset.c; dibujarFiltros(); dibujarGaleria(); });
+}
+
+function dibujarGaleria(){
+  galeria.innerHTML = PROYECTOS.map((p, i) => ({p, i}))
+    .filter(({p}) => filtro === "Todos" || p.categoria === filtro)
+    .map(({p, i}) => {
+      const m = p.medios[0], esVideo = !!m.video;
+      const etiqueta = p.enlace ? "Ver informe →" : esVideo ? "▶ Video" : `${p.medios.length} foto${p.medios.length > 1 ? "s" : ""}`;
+      return `<article class="proy" data-i="${i}" tabindex="0">
+        <div class="foto"><img src="${m.mini}" alt="${p.titulo}" loading="lazy">${esVideo ? '<div class="play">▶</div>' : ""}<span class="cuenta">${etiqueta}</span></div>
+        <div class="info"><h3>${p.titulo}</h3><p>${p.texto}</p>
+          <div class="tags">${p.tags.map(t => `<span>${t}</span>`).join("")}</div></div>
+      </article>`;
+    }).join("");
+  galeria.querySelectorAll(".proy").forEach(el => {
+    const abrirEste = () => { const p = PROYECTOS[el.dataset.i]; p.enlace ? location.href = p.enlace : abrir(+el.dataset.i, 0); };
+    el.onclick = abrirEste;
+    el.onkeydown = e => { if (e.key === "Enter") abrirEste(); };
+  });
+}
+
+// ---------- Visor de fotos ----------
+const visor = document.getElementById("visor"), medio = document.getElementById("vMedio");
+let actual = 0, pos = 0;
+
+function abrir(i, j){ actual = i; pos = j; visor.classList.add("abierto"); document.body.style.overflow = "hidden"; mostrar(); }
+function cerrar(){ visor.classList.remove("abierto"); document.body.style.overflow = ""; medio.querySelector("img,video")?.remove(); }
+function mostrar(){
+  const p = PROYECTOS[actual], m = p.medios[pos];
+  medio.querySelector("img,video")?.remove();
+  const el = m.video ? Object.assign(document.createElement("video"), {src:m.video, controls:true, autoplay:true, playsInline:true, poster:m.mini})
+                     : Object.assign(document.createElement("img"), {src:m.src, alt:p.titulo});
+  medio.insertBefore(el, medio.firstChild);
+  document.getElementById("vTitulo").textContent = p.titulo;
+  document.getElementById("vCuenta").textContent = `${p.lugar} · ${pos+1} / ${p.medios.length}`;
+  const multi = p.medios.length > 1;
+  document.getElementById("vAnt").hidden = document.getElementById("vSig").hidden = !multi;
+  document.getElementById("vTiras").innerHTML = multi ? p.medios.map((x, k) =>
+    `<img src="${x.mini}" class="${k === pos ? "activa" : ""}" data-k="${k}" alt="">`).join("") : "";
+  document.querySelectorAll("#vTiras img").forEach(t => t.onclick = () => { pos = +t.dataset.k; mostrar(); });
+}
+function mover(d){ const n = PROYECTOS[actual].medios.length; pos = (pos + d + n) % n; mostrar(); }
+
+document.getElementById("vCerrar").onclick = cerrar;
+document.getElementById("vAnt").onclick = () => mover(-1);
+document.getElementById("vSig").onclick = () => mover(1);
+visor.addEventListener("click", e => { if (e.target === visor || e.target === medio) cerrar(); });
+document.addEventListener("keydown", e => {
+  if (!visor.classList.contains("abierto")) return;
+  if (e.key === "Escape") cerrar(); if (e.key === "ArrowLeft") mover(-1); if (e.key === "ArrowRight") mover(1);
+});
+// Deslizar con el dedo en el celular
+let x0 = null;
+medio.addEventListener("touchstart", e => x0 = e.touches[0].clientX, {passive:true});
+medio.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) mover(dx < 0 ? 1 : -1); x0 = null; });
+
+dibujarFiltros(); dibujarGaleria();
+</script>
+<script src="contacto.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+:root{
+  --azul:#0f2a4a; --azul-2:#1b3d66; --naranja:#f28c28; --naranja-2:#d9741a;
+  --texto:#1d2733; --gris:#5b6675; --fondo:#f5f7fa; --borde:#dde3ea; --blanco:#fff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--texto);background:var(--blanco);line-height:1.6}
+img{max-width:100%;display:block}
+a{color:var(--azul-2)}
+.contenedor{width:min(1100px,92%);margin:0 auto}
+
+/* Barra superior */
+.barra{position:sticky;top:0;z-index:1000;background:var(--azul);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.barra .contenedor{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0}
+.marca{display:flex;align-items:center;gap:.6rem;color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem;letter-spacing:.3px}
+.marca img{width:40px;height:40px}
+.marca span b{color:var(--naranja)}
+.menu{display:flex;gap:1.2rem;flex-wrap:wrap}
+.menu a{color:#dbe5f1;text-decoration:none;font-size:.95rem}
+.menu a:hover{color:var(--naranja)}
+
+/* Portada */
+.portada{background:linear-gradient(135deg,rgba(15,42,74,.96),rgba(27,61,102,.9)),
+  repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.05) 38px 40px),
+  repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.05) 38px 40px);
+  color:#fff;padding:5.5rem 0 4.5rem}
+.portada h1{font-size:clamp(2rem,4.5vw,3.2rem);line-height:1.15;margin:0 0 1rem}
+.portada h1 em{font-style:normal;color:var(--naranja)}
+.portada p{font-size:1.15rem;max-width:640px;color:#d6e1ee;margin:0 0 2rem}
+.botones{display:flex;gap:.8rem;flex-wrap:wrap}
+.boton{display:inline-block;padding:.8rem 1.4rem;border-radius:8px;font-weight:600;text-decoration:none;transition:.2s}
+.boton.principal{background:var(--naranja);color:#fff}
+.boton.principal:hover{background:var(--naranja-2)}
+.boton.secundario{border:2px solid #fff;color:#fff}
+.boton.secundario:hover{background:#fff;color:var(--azul)}
+
+/* Secciones */
+section{padding:4rem 0}
+section.gris{background:var(--fondo)}
+h2{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--azul);margin:0 0 .4rem}
+.sub{color:var(--gris);margin:0 0 2.2rem;max-width:720px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:1.4rem;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.tarjeta h3{margin:.2rem 0 .5rem;color:var(--azul);font-size:1.1rem}
+.tarjeta p{margin:0;color:var(--gris);font-size:.95rem}
+.icono{width:44px;height:44px;border-radius:10px;background:rgba(242,140,40,.14);color:var(--naranja-2);display:grid;place-items:center;font-size:1.4rem}
+.nota{margin-top:1.6rem;padding:1rem 1.2rem;border-left:4px solid var(--naranja);background:#fff8f0;border-radius:6px;color:var(--texto);font-size:.95rem}
+
+/* Proyecto destacado */
+.proyecto{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center;background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.proyecto .cuerpo{padding:2rem}
+.proyecto .etiqueta{display:inline-block;background:var(--azul);color:#fff;font-size:.75rem;padding:.2rem .6rem;border-radius:20px;letter-spacing:.4px;text-transform:uppercase}
+.proyecto h3{font-size:1.4rem;color:var(--azul);margin:.7rem 0 .5rem}
+.proyecto ul{padding-left:1.1rem;color:var(--gris);margin:.4rem 0 1.4rem}
+.proyecto img{width:100%;height:auto;object-fit:contain;background:#fff;padding:1rem}
+
+/* Contacto */
+.contacto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem}
+.contacto .tarjeta a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+
+footer{background:var(--azul);color:#b9c7d8;padding:1.6rem 0;font-size:.9rem;text-align:center}
+footer b{color:#fff}
+
+/* Página de proyecto */
+.encabezado{background:var(--azul);color:#fff;padding:3.5rem 0 2.5rem}
+.encabezado h1{margin:.3rem 0 .6rem;font-size:clamp(1.7rem,3.6vw,2.5rem);line-height:1.2}
+.encabezado p{color:#d6e1ee;margin:.2rem 0}
+.encabezado .volver{color:var(--naranja);text-decoration:none;font-size:.95rem}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1.8rem}
+.dato{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:1rem}
+.dato b{display:block;font-size:1.5rem;color:var(--naranja)}
+.dato span{font-size:.88rem;color:#d6e1ee}
+.error{padding:3rem 0;border-bottom:1px solid var(--borde)}
+.error:nth-of-type(even){background:var(--fondo)}
+.error h2 small{display:block;font-size:.85rem;color:var(--naranja-2);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start}
+.tabla{width:100%;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:#fff}
+th,td{padding:.55rem .7rem;border:1px solid var(--borde);text-align:right;white-space:nowrap}
+th{background:var(--azul);color:#fff;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+tr.mal td{color:#b3261e}
+tr.bien td{color:#1b7a3a;font-weight:600}
+.formula{font-family:Consolas,"Courier New",monospace;background:#0f2a4a;color:#ffd7ad;padding:1rem 1.2rem;border-radius:8px;font-size:1rem;overflow-x:auto}
+.mapa{height:420px;border-radius:12px;border:1px solid var(--borde);overflow:hidden}
+.conclusion{margin-top:1.2rem;padding:1rem 1.2rem;background:#eef6ee;border-left:4px solid #1b7a3a;border-radius:6px}
+.figura{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:.6rem}
+.etq{background:rgba(0,0,0,.78);color:#ffeb3b;font:bold 13px Arial;padding:4px 8px;border-radius:4px;border:1px solid #ffeb3b;white-space:nowrap}
+.etq span{font-weight:normal;color:#fff}
+
+@media (max-width:820px){
+  .proyecto,.dos{grid-template-columns:1fr}
+  .menu{display:none}
+  .mapa{height:340px}
+}
+
+/* Tira de fotos en el inicio */
+.tira-fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.tira-fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;transition:.25s}
+.tira-fotos a:hover img{transform:translateY(-3px);box-shadow:0 8px 18px rgba(15,42,74,.18)}
+@media (max-width:700px){.tira-fotos{grid-template-columns:repeat(2,1fr)}}
