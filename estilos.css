@@ -93,3 +93,9 @@ tr.bien td{color:#1b7a3a;font-weight:600}
   .menu{display:none}
   .mapa{height:340px}
 }
+
+/* Tira de fotos en el inicio */
+.tira-fotos{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.tira-fotos img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;transition:.25s}
+.tira-fotos a:hover img{transform:translateY(-3px);box-shadow:0 8px 18px rgba(15,42,74,.18)}
+@media (max-width:700px){.tira-fotos{grid-template-columns:repeat(2,1fr)}}
