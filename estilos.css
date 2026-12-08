@@ -56,7 +56,7 @@ h2{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--azul);margin:0 0 .4rem}
 
 /* Contacto */
 .contacto{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem}
-.contacto .tarjeta a{font-weight:600;text-decoration:none}
+.contacto .tarjeta a{font-weight:600;text-decoration:none;overflow-wrap:anywhere}
 
 footer{background:var(--azul);color:#b9c7d8;padding:1.6rem 0;font-size:.9rem;text-align:center}
 footer b{color:#fff}
