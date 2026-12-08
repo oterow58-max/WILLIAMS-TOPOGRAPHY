@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Consulta de coordenadas UTM y geográficas | Williams Topography</title>
+  <title>Mapa de coordenadas y cotización | Williams Topography</title>
   <meta name="description" content="Haga clic en el mapa y obtenga la coordenada geográfica y UTM (WGS84) de cualquier punto en Panamá.">
   <link rel="icon" href="img/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="estilos.css">
   <style>
     .herramienta{display:grid;grid-template-columns:1.6fr 1fr;gap:1.4rem;align-items:start}
-    #mapa{height:560px;border-radius:12px;border:1px solid var(--borde)}
+    #mapa{height:560px;border-radius:12px;border:1px solid var(--borde);position:sticky;top:80px}
     .panel{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:1.3rem}
     .panel h3{margin:0 0 .3rem;color:var(--azul);font-size:1.05rem}
     .panel .vacio{color:var(--gris);font-size:.95rem}
@@ -31,7 +31,23 @@
     .pestanas button.activa{background:var(--azul);color:#fff;border-color:var(--azul)}
     .aviso{font-size:.82rem;color:var(--gris);margin-top:1rem;line-height:1.5}
     .copiado{color:#1b7a3a;font-size:.85rem;min-height:1.2em;margin-top:.4rem}
-    @media (max-width:900px){.herramienta{grid-template-columns:1fr} #mapa{height:420px}}
+    .modos{margin-bottom:1.2rem}
+    .modos button{font-weight:600;padding:.6rem}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.9rem}
+    .stats div{background:var(--fondo);border:1px solid var(--borde);border-radius:8px;padding:.6rem;text-align:center}
+    .stats b{display:block;color:var(--azul);font-size:1.02rem}
+    .stats span{font-size:.78rem;color:var(--gris)}
+    .vertices{margin-top:.9rem;max-height:170px;overflow:auto;border:1px solid var(--borde);border-radius:8px}
+    .vertices table{font-size:.82rem}
+    .vertices th,.vertices td{padding:.3rem .5rem}
+    .cotiza{margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--borde)}
+    .cotiza label{display:block;font-size:.85rem;color:var(--gris);margin:.6rem 0 .25rem}
+    .cotiza input,.cotiza select,.cotiza textarea{width:100%;font:inherit;font-size:.93rem;padding:.5rem .6rem;border:1px solid var(--borde);border-radius:7px}
+    .acciones button.whatsapp{background:#25d366;border-color:#25d366;width:100%;padding:.7rem;font-weight:600}
+    .vertice-icono{width:14px;height:14px;border-radius:50%;background:var(--naranja);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+    .vertice-icono.primero{background:#fff;border-color:var(--naranja);border-width:3px}
+    .leaflet-container.dibujando{cursor:crosshair}
+    @media (max-width:900px){.herramienta{grid-template-columns:1fr} #mapa{height:420px;position:relative;top:0}}
   </style>
 </head>
 <body>
@@ -42,7 +58,7 @@
     <nav class="menu">
       <a href="index.html#servicios">Servicios</a>
       <a href="index.html#proyectos">Proyectos</a>
-      <a href="coordenadas.html">Coordenadas</a>
+      <a href="herramientas.html">Herramientas</a>
       <a href="index.html#contacto">Contacto</a>
     </nav>
   </div>
@@ -50,9 +66,9 @@
 
 <div class="encabezado">
   <div class="contenedor">
-    <a class="volver" href="index.html">← Volver al inicio</a>
-    <h1>Consulta de coordenadas</h1>
-    <p>Haga clic en el mapa (o arrastre el marcador) para ver la coordenada geográfica y UTM del punto, en el sistema WGS84.</p>
+    <a class="volver" href="herramientas.html">← Volver a herramientas</a>
+    <h1>Coordenadas y cotización en el mapa</h1>
+    <p><b>Consultar punto:</b> haga clic en el mapa para ver la coordenada geográfica y UTM (WGS84).<br><b>Dibujar y cotizar:</b> marque su terreno en el mapa y envíeme la solicitud por WhatsApp.</p>
   </div>
 </div>
 
@@ -61,9 +77,56 @@
     <div id="mapa"></div>
 
     <div class="panel">
-      <div id="resultado">
-        <h3>Punto seleccionado</h3>
-        <p class="vacio">Haga clic en cualquier lugar del mapa.</p>
+      <div class="pestanas modos">
+        <button type="button" class="activa" data-vista="punto">📍 Consultar punto</button>
+        <button type="button" data-vista="dibujo">✏️ Dibujar y cotizar</button>
+      </div>
+
+      <div id="vistaPunto">
+        <div id="resultado">
+          <h3>Punto seleccionado</h3>
+          <p class="vacio">Haga clic en cualquier lugar del mapa.</p>
+        </div>
+      </div>
+
+      <div id="vistaDibujo" hidden>
+        <h3>Dibuje su terreno</h3>
+        <p class="vacio" id="ayudaDibujo">Haga clic en el mapa en cada esquina del terreno, en orden. Puede arrastrar los vértices para corregirlos.</p>
+        <div class="stats">
+          <div><b id="stVert">0</b><span>vértices</span></div>
+          <div><b id="stArea">—</b><span>área aprox.</span></div>
+          <div><b id="stPer">—</b><span>perímetro</span></div>
+        </div>
+        <div class="acciones">
+          <button type="button" id="btnDeshacer">↶ Deshacer punto</button>
+          <button type="button" id="btnBorrar">🗑 Borrar dibujo</button>
+        </div>
+        <div class="vertices" id="listaVert" hidden></div>
+
+        <form id="formCotiza" class="cotiza">
+          <h3>Datos para la cotización</h3>
+          <label for="cNombre">Su nombre</label>
+          <input id="cNombre" required placeholder="Nombre y apellido">
+          <label for="cTipo">Tipo de trabajo</label>
+          <select id="cTipo">
+            <option>Levantamiento topográfico / mensura</option>
+            <option>Deslinde (ubicar linderos)</option>
+            <option>Curvas de nivel</option>
+            <option>Plano demostrativo</option>
+            <option>Segregación o lotificación</option>
+            <option>Fotogrametría con dron</option>
+            <option>Otro / no estoy seguro</option>
+          </select>
+          <label for="cDoc">¿Tiene plano, escritura o número de finca?</label>
+          <select id="cDoc">
+            <option>Sí, tengo plano o escritura</option>
+            <option>Tengo el número de finca</option>
+            <option>No tengo documentos</option>
+          </select>
+          <label for="cNota">Comentarios (opcional)</label>
+          <textarea id="cNota" rows="3" placeholder="Ej.: acceso por calle de tierra, terreno con monte, fecha deseada…"></textarea>
+          <div class="acciones"><button class="principal whatsapp" type="submit">Enviar cotización por WhatsApp</button></div>
+        </form>
       </div>
 
       <div class="buscar">
@@ -109,8 +172,8 @@ document.getElementById("anio").textContent = new Date().getFullYear();
 const A = 6378137.0, F = 1/298.257223563, E2 = F*(2-F), EP2 = E2/(1-E2), K0 = 0.9996;
 const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
 
-function geoAUtm(lat, lon){
-  const zona = Math.floor((lon+180)/6) + 1, lon0 = 6*zona - 183;
+function geoAUtm(lat, lon, zonaFija){
+  const zona = zonaFija || (Math.floor((lon+180)/6) + 1), lon0 = 6*zona - 183;
   const p = rad(lat), dl = rad(lon-lon0);
   const N = A/Math.sqrt(1-E2*Math.sin(p)**2), T = Math.tan(p)**2, C = EP2*Math.cos(p)**2, Aa = dl*Math.cos(p);
   const M = A*((1-E2/4-3*E2**2/64-5*E2**3/256)*p - (3*E2/8+3*E2**2/32+45*E2**3/1024)*Math.sin(2*p)
@@ -158,6 +221,7 @@ L.control.scale({imperial:false}).addTo(mapa);
 let marcador = null, actual = null;
 
 function seleccionar(lat, lon, centrar=false){
+  if (vista === "dibujo"){ mapa.setView([lat, lon], Math.max(mapa.getZoom(), 17)); return; }
   actual = {lat, lon, utm: geoAUtm(lat, lon)};
   if (!marcador){
     marcador = L.marker([lat, lon], {draggable:true}).addTo(mapa);
@@ -186,7 +250,8 @@ function seleccionar(lat, lon, centrar=false){
     </div>`;
 }
 
-mapa.on("click", e => seleccionar(e.latlng.lat, e.latlng.lng));
+let vista = "punto";
+mapa.on("click", e => vista === "dibujo" ? agregarVertice(e.latlng) : seleccionar(e.latlng.lat, e.latlng.lng));
 
 function mensaje(t){ const m = document.getElementById("mensaje"); m.textContent = t; setTimeout(() => m.textContent = "", 3000); }
 
@@ -229,6 +294,107 @@ document.getElementById("miUbicacion").addEventListener("click", () => {
     p => seleccionar(p.coords.latitude, p.coords.longitude, true),
     () => mensaje("No se pudo obtener su ubicación."), {enableHighAccuracy:true});
 });
+
+// ---------- Modo: dibujar y cotizar ----------
+const vertices = [];          // marcadores de los vértices
+const poligono = L.polygon([], {color:"#f28c28", weight:3, fillColor:"#f28c28", fillOpacity:.25}).addTo(mapa);
+const WHATSAPP = "50761541127";
+
+function iconoVertice(i){
+  return L.divIcon({className:"", iconSize:[14,14], iconAnchor:[7,7],
+    html:`<div class="vertice-icono${i === 0 ? " primero" : ""}"></div>`});
+}
+
+function agregarVertice(latlng){
+  const m = L.marker(latlng, {draggable:true, icon:iconoVertice(vertices.length)}).addTo(mapa);
+  m.on("drag", actualizarDibujo);
+  vertices.push(m);
+  actualizarDibujo();
+}
+
+function datosVertices(){
+  if (!vertices.length) return [];
+  const p0 = vertices[0].getLatLng(), zona = geoAUtm(p0.lat, p0.lng).zona;
+  return vertices.map((m, i) => {
+    const p = m.getLatLng(), u = geoAUtm(p.lat, p.lng, zona);
+    return {n: i+1, lat: p.lat, lon: p.lng, este: u.este, norte: u.norte, zona, hemi: u.hemi};
+  });
+}
+
+function medir(v){
+  if (v.length < 2) return {area: 0, per: 0};
+  let area = 0, per = 0;
+  for (let i = 0; i < v.length; i++){
+    const a = v[i], b = v[(i+1) % v.length];
+    if (v.length >= 3 || i === 0) per += Math.hypot(b.este - a.este, b.norte - a.norte);
+    area += a.este*b.norte - b.este*a.norte;
+  }
+  return {area: v.length >= 3 ? Math.abs(area)/2 : 0, per};
+}
+
+const fmtArea = a => a >= 10000 ? `${fmt(a/10000, 4)} ha` : `${fmt(a, 0)} m²`;
+
+function actualizarDibujo(){
+  const v = datosVertices(), {area, per} = medir(v);
+  poligono.setLatLngs(v.map(p => [p.lat, p.lon]));
+  vertices.forEach((m, i) => m.setIcon(iconoVertice(i)));
+  document.getElementById("stVert").textContent = v.length;
+  document.getElementById("stArea").textContent = v.length >= 3 ? fmtArea(area) : "—";
+  document.getElementById("stPer").textContent = v.length >= 2 ? `${fmt(per, 1)} m` : "—";
+  if (v.length >= 3) poligono.bindTooltip(`${fmtArea(area)}${area >= 10000 ? ` (${fmt(area,0)} m²)` : ""}`,
+      {permanent:true, direction:"center", className:""}).openTooltip();
+  else poligono.unbindTooltip();
+  const lista = document.getElementById("listaVert");
+  lista.hidden = !v.length;
+  lista.innerHTML = `<table><tr><th>V</th><th>Este (m)</th><th>Norte (m)</th></tr>` +
+    v.map(p => `<tr><td>${p.n}</td><td>${fmt(p.este)}</td><td>${fmt(p.norte)}</td></tr>`).join("") + `</table>`;
+}
+
+document.getElementById("btnDeshacer").addEventListener("click", () => {
+  const m = vertices.pop(); if (m) mapa.removeLayer(m); actualizarDibujo();
+});
+document.getElementById("btnBorrar").addEventListener("click", () => {
+  vertices.splice(0).forEach(m => mapa.removeLayer(m)); actualizarDibujo();
+});
+
+document.getElementById("formCotiza").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = datosVertices();
+  if (v.length < 3){ mensaje("Dibuje al menos 3 puntos del terreno en el mapa."); return; }
+  const {area, per} = medir(v);
+  const c = v.reduce((s, p) => ({lat: s.lat + p.lat/v.length, lon: s.lon + p.lon/v.length}), {lat:0, lon:0});
+  const lista = v.slice(0, 25).map(p => `V${p.n}: E ${fmt(p.este)}  N ${fmt(p.norte)}`).join("\n");
+  const texto =
+`Hola William, quisiera una cotización.
+
+*Nombre:* ${document.getElementById("cNombre").value.trim()}
+*Trabajo:* ${document.getElementById("cTipo").value}
+*Documentos:* ${document.getElementById("cDoc").value}
+
+*Terreno dibujado en el mapa (aproximado):*
+Área: ${fmtArea(area)} (${fmt(area, 0)} m²)
+Perímetro: ${fmt(per, 1)} m
+Ubicación: https://www.google.com/maps?q=${c.lat.toFixed(6)},${c.lon.toFixed(6)}
+
+*Vértices UTM ${v[0].zona}${v[0].hemi} WGS84:*
+${lista}${v.length > 25 ? `\n(+${v.length - 25} vértices más)` : ""}
+${document.getElementById("cNota").value.trim() ? `\n*Comentarios:* ${document.getElementById("cNota").value.trim()}` : ""}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`, "_blank");
+});
+
+// ---------- Cambiar de modo ----------
+function cambiarVista(nueva){
+  vista = nueva;
+  document.querySelectorAll(".modos button").forEach(b => b.classList.toggle("activa", b.dataset.vista === nueva));
+  document.getElementById("vistaPunto").hidden = nueva !== "punto";
+  document.getElementById("vistaDibujo").hidden = nueva !== "dibujo";
+  mapa.getContainer().classList.toggle("dibujando", nueva === "dibujo");
+  if (marcador) nueva === "dibujo" ? mapa.removeLayer(marcador) : marcador.addTo(mapa);
+}
+document.querySelectorAll(".modos button").forEach(b => b.addEventListener("click", () => cambiarVista(b.dataset.vista)));
+
+// Abrir directo en modo cotización: coordenadas.html?modo=cotizar
+if (new URLSearchParams(location.search).get("modo") === "cotizar") cambiarVista("dibujo");
 </script>
 </body>
 </html>
